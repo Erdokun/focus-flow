@@ -2,650 +2,568 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>StudyTimer — Deep Focus & Time-boxing</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b0b0b">
+  <meta name="description" content="A quiet space for deep work. Set your own pace, take intentional breaks, and make time for what matters.">
+  <meta name="color-scheme" content="dark">
+  <title>StudyTimer — Find your flow.</title>
   <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      -webkit-font-smoothing: antialiased;
+    :root { color-scheme: dark; --bg:#080808; --panel:rgb(22 22 22 / .65); --text:#f4f4f4; --muted:#a0a0a0; }
+    *,*::before,*::after { box-sizing:border-box; }
+    body { margin:0; background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; -webkit-font-smoothing:antialiased; isolation:isolate; }
+    /* Broad pools of monochrome light, softened with a little static grain. */
+    body::before { content:''; position:fixed; inset:0; z-index:-2; pointer-events:none; background:radial-gradient(ellipse 65% 55% at 5% 5%,rgb(255 255 255 / .12),transparent 75%),radial-gradient(ellipse 55% 65% at 100% 65%,rgb(255 255 255 / .09),transparent 80%),radial-gradient(ellipse 35% 30% at 45% 100%,rgb(255 255 255 / .04),transparent 80%); }
+    body::after { content:''; position:fixed; inset:0; z-index:-1; pointer-events:none; opacity:.035; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Cpath fill='%23fff' filter='url(%23n)' d='M0 0h180v180H0z'/%3E%3C/svg%3E"); }
+    button,input { font:inherit; -webkit-tap-highlight-color:transparent; }
+    button { cursor:pointer; touch-action:manipulation; }
+    button:disabled { cursor:not-allowed; opacity:.35; }
+    button:focus-visible,input:focus-visible { outline:2px solid currentColor; outline-offset:5px; }
+    [hidden] { display:none!important; }
+    svg { width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; flex:none; }
+    .shell { width:min(1160px,100%); margin:auto; padding:30px 40px 24px; min-height:100vh; min-height:100svh; }
+    .topbar { display:flex; align-items:center; justify-content:space-between; gap:20px; padding-bottom:26px; }
+    .brand { display:flex; align-items:center; gap:12px; font-size:19px; font-weight:650; letter-spacing:-.8px; }
+    .brand-mark { width:36px; height:36px; display:grid; place-items:center; background:rgb(255 255 255 / .06); border-radius:50%; }
+    .brand-mark svg { width:21px; height:21px; }
+    .brand-caption { color:#999; font-size:12px; font-weight:400; letter-spacing:1px; margin-left:14px; padding-left:20px; }
+    .sessions { display:flex; align-items:center; gap:10px; font-size:13px; color:#b1b1b1; }
+    .sessions svg { width:16px; height:16px; }
+    .sessions strong { color:#fff; font-size:16px; font-weight:500; font-variant-numeric:tabular-nums; }
+    .intro { padding:36px 0 30px; display:flex; justify-content:space-between; align-items:flex-end; gap:30px; }
+    .eyebrow { color:#aaa; font-size:12px; letter-spacing:2.3px; font-weight:600; text-transform:uppercase; margin:0 0 13px; }
+    .intro .eyebrow { display:flex; align-items:center; gap:10px; }
+    h1 { font-size:clamp(40px,5.5vw,64px); line-height:1.05; letter-spacing:-3px; font-weight:450; margin:0; }
+    h1 em { font-family:Georgia,'Times New Roman',serif; font-weight:400; }
+    .intro-copy { color:#aaa; font-size:14px; line-height:1.9; margin:0 0 3px; max-width:270px; }
+    .workspace { display:grid; grid-template-columns:minmax(0,1fr) 336px; gap:18px; }
+    .timer-panel { position:relative; background:var(--panel); border-radius:24px; padding:24px 30px; min-width:0; display:flex; flex-direction:column; overflow:hidden; box-shadow:0 24px 70px rgb(0 0 0 / .25); backdrop-filter:blur(24px); -webkit-backdrop-filter:blur(24px); }
+    .panel-head { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+    .phase { display:inline-flex; align-items:center; gap:9px; font-size:12px; font-weight:600; letter-spacing:1.2px; }
+    .dot { width:5px; height:5px; background:#fff; border-radius:50%; }
+    .phase.is-break .dot { background:transparent; outline:1px solid #fff; }
+    .status { color:#bbb; background:rgb(255 255 255 / .04); border-radius:30px; padding:6px 10px; font-size:12px; }
+    .clock-area { text-align:center; padding:18px 0 16px; }
+    .dial { position:relative; width:min(322px,100%); aspect-ratio:1; margin:auto; display:grid; place-items:center; }
+    .dial svg { position:absolute; inset:0; width:100%; height:100%; overflow:visible; transform:rotate(-90deg); }
+    .dial-track { stroke:rgb(255 255 255 / .06); stroke-width:3; }
+    .dial-progress { stroke:rgb(255 255 255 / .7); stroke-width:3; stroke-dasharray:980.177; stroke-dashoffset:0; transition:stroke-dashoffset .35s linear; filter:drop-shadow(0 0 7px rgb(255 255 255 / .15)); }
+    .dial-content { position:relative; width:82%; }
+    .task-name { color:#aaa; font-size:13px; margin:0 0 12px; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; letter-spacing:.2px; }
+    .digits { display:block; max-width:100%; overflow:hidden; font-size:78px; line-height:1.1; font-weight:350; letter-spacing:-4px; font-variant-numeric:tabular-nums; white-space:nowrap; }
+    .digits.long { font-size:48px; letter-spacing:-2px; }
+    .dial-unit { display:block; color:#999; font-size:12px; font-weight:500; letter-spacing:2.2px; margin-top:13px; }
+    .clock-caption { min-height:18px; margin:5px 0 0; color:#aaa; font-size:13px; line-height:1.8; }
+    .progress-section { margin-top:auto; }
+    .progress-meta { display:flex; justify-content:space-between; gap:10px; font-size:12px; color:#a0a0a0; padding:14px 0 0; }
+    .controls { display:grid; grid-template-columns:1fr 1fr 46px; gap:9px; padding-top:18px; }
+    .btn { min-height:48px; padding:12px 13px; display:inline-flex; align-items:center; justify-content:center; gap:8px; border:1px solid transparent; border-radius:9px; background:rgb(255 255 255 / .055); color:#eee; font-size:13px; font-weight:550; transition:background .18s,transform .18s; }
+    .btn svg { width:17px; height:17px; }
+    .btn:hover:not(:disabled) { background:rgb(255 255 255 / .1); transform:translateY(-1px); }
+    .btn:active:not(:disabled) { transform:translateY(0); }
+    .btn-primary { background:#f2f2f2; border-color:#f2f2f2; color:#111; }
+    .btn-primary:hover:not(:disabled) { background:#d8d8d8; border-color:#d8d8d8; }
+    .btn-icon { padding:10px; }
+    .side-panel { color-scheme:dark; color:#f4f4f4; background:var(--panel); border-radius:24px; padding:27px; display:flex; flex-direction:column; min-width:0; box-shadow:0 24px 70px rgb(0 0 0 / .25); backdrop-filter:blur(24px); -webkit-backdrop-filter:blur(24px); }
+    .section-kicker { display:flex; justify-content:space-between; color:#aaa; font-size:12px; letter-spacing:1.7px; text-transform:uppercase; margin-bottom:14px; }
+    .section-kicker svg { width:14px; height:14px; }
+    .section-title { font-size:25px; font-weight:500; letter-spacing:-.9px; margin:0 0 26px; }
+    .field { margin-bottom:25px; }
+    label { display:block; font-size:14px; line-height:1.5; font-weight:550; margin-bottom:11px; }
+    .field-number { font-size:12px; color:#aaa; margin-right:6px; font-variant-numeric:tabular-nums; }
+    .optional { color:#aaa; font-size:12px; font-weight:400; }
+    input { width:100%; min-width:0; min-height:47px; padding:12px 14px; background:rgb(255 255 255 / .045); border:1px solid transparent; border-radius:8px; color:#f4f4f4; font-size:15px; transition:background .18s; }
+    input::placeholder { color:#999; opacity:1; }
+    input:hover:not(:disabled) { background:rgb(255 255 255 / .075); }
+    input:focus { background:rgb(255 255 255 / .085); }
+    input:disabled { color:#aaa; opacity:.6; }
+    input[aria-invalid="true"] { outline:2px solid currentColor; outline-offset:3px; }
+    .help { margin:9px 0 0; font-size:13px; color:#aaa; line-height:1.85; }
+    .error { margin:9px 0 0; font-size:13px; color:inherit; line-height:1.6; }
+    .aside-note { padding-top:21px; margin-top:auto; }
+    .note-icon { width:27px; height:27px; display:grid; place-items:center; background:rgb(255 255 255 / .06); border-radius:50%; margin-bottom:12px; }
+    .note-icon svg { width:14px; height:14px; }
+    .aside-note h3 { font-size:14px; font-weight:600; margin:0 0 7px; }
+    .aside-note p { margin:0; font-size:13px; line-height:1.85; color:#aaa; }
+    .sound-button { background:none; border:0; color:#ddd; display:flex; align-items:center; justify-content:space-between; gap:9px; padding:16px 0 0; width:100%; min-height:44px; font-size:13px; }
+    .sound-button span { display:inline-flex; gap:8px; align-items:center; }
+    .sound-button:hover { color:#fff; }
+    .sound-button svg { width:14px; height:14px; }
+    .bottom-note { margin:19px 0 0; text-align:center; display:flex; justify-content:center; align-items:center; gap:8px; font-size:12px; color:#999; line-height:1.6; }
+    .bottom-note svg { width:12px; height:12px; }
+    .footer { display:flex; justify-content:space-between; align-items:center; gap:15px; margin-top:30px; padding-top:18px; font-size:12px; color:#999; line-height:1.8; }
+    .footer p { margin:0; }
+    .shortcuts { display:none; align-items:center; gap:7px; }
+    kbd { font-family:inherit; font-size:12px; background:rgb(255 255 255 / .06); border-radius:4px; padding:1px 5px; color:#bbb; }
+    .sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
+    dialog { width:min(410px,calc(100% - 32px)); border:0; border-radius:23px; padding:30px; color:#f5f5f5; background:#171717; box-shadow:0 25px 100px #000; }
+    dialog::backdrop { background:rgb(0 0 0 / .8); backdrop-filter:blur(5px); -webkit-backdrop-filter:blur(5px); }
+    dialog h2 { font-size:30px; letter-spacing:-1px; font-weight:450; margin:8px 0 12px; }
+    dialog .dialog-copy { font-size:14px; line-height:1.8; color:#aaa; margin-bottom:25px; }
+    dialog input { background:#222; color:#f5f5f5; }
+    dialog .help { color:#aaa; }
+    .dialog-actions { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:24px; }
+    .toast { position:fixed; bottom:max(24px,env(safe-area-inset-bottom)); left:50%; transform:translateX(-50%); width:max-content; max-width:calc(100% - 32px); z-index:5; padding:13px 20px; border-radius:12px; background:#eee; color:#111; font-size:14px; line-height:1.6; text-align:center; box-shadow:0 8px 30px #0005; }
+    @media (hover:hover) and (pointer:fine) and (min-width:769px) { .shortcuts { display:flex; } }
+    @media (max-width:900px) and (min-width:761px) { .shell { padding-left:26px; padding-right:26px; } .workspace { grid-template-columns:minmax(0,1fr) 300px; } .timer-panel { padding:22px; } .side-panel { padding:24px; } .digits { font-size:64px; } .digits.long { font-size:39px; } }
+    @media (max-width:760px) {
+      .shell { max-width:540px; padding:24px 20px; padding-top:max(24px,env(safe-area-inset-top)); padding-bottom:max(24px,env(safe-area-inset-bottom)); }
+      .topbar { padding-bottom:21px; gap:10px; } .brand { font-size:17px; gap:9px; } .brand-mark { width:30px; height:30px; } .brand-caption { display:none; }
+      .sessions { font-size:12px; gap:7px; } .sessions strong { font-size:14px; } .sessions svg { display:none; }
+      .intro { display:block; padding:30px 0 24px; } .intro .eyebrow { font-size:12px; letter-spacing:1.8px; } h1 { font-size:clamp(40px,10.5vw,54px); letter-spacing:-2px; }
+      .intro-copy { font-size:13px; line-height:1.8; margin:14px 0 0; max-width:100%; } .intro-copy br { display:none; }
+      .workspace { grid-template-columns:1fr; gap:14px; } .timer-panel { padding:20px; border-radius:21px; } .clock-area { padding:14px 0 12px; } .dial { width:min(290px,100%); }
+      .digits { font-size:clamp(56px,17vw,74px); letter-spacing:-3px; } .digits.long { font-size:clamp(33px,10vw,45px); letter-spacing:-1.5px; } .task-name { font-size:12px; } .dial-unit { font-size:12px; }
+      .clock-caption { font-size:12px; } .controls { grid-template-columns:1fr 1fr 44px; gap:8px; } .btn { padding:12px 8px; } .side-panel { padding:25px; border-radius:21px; }
+      input { font-size:16px; } .section-title { margin-bottom:25px; } .footer { margin-top:26px; } .bottom-note { font-size:12px; }
     }
-
-    body {
-      min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background-color: #090a10;
-      color: #f8fafc;
-      padding: 24px 16px;
-      overflow-x: hidden;
-      position: relative;
-    }
-
-    /* Ambient animated mesh glowing orbs */
-    .ambient-bg {
-      position: fixed;
-      inset: 0;
-      z-index: 0;
-      overflow: hidden;
-      pointer-events: none;
-    }
-
-    .ambient-orb {
-      position: absolute;
-      border-radius: 50%;
-      filter: blur(110px);
-      opacity: 0.45;
-      animation: floatGlow 20s infinite alternate ease-in-out;
-    }
-
-    .orb-purple {
-      width: 520px;
-      height: 520px;
-      background: radial-gradient(circle, #6366f1 0%, rgba(99, 102, 241, 0) 70%);
-      top: -140px;
-      left: 15%;
-      animation-duration: 22s;
-    }
-
-    .orb-blue {
-      width: 460px;
-      height: 460px;
-      background: radial-gradient(circle, #3b82f6 0%, rgba(59, 130, 246, 0) 70%);
-      bottom: -120px;
-      right: 15%;
-      animation-duration: 26s;
-      animation-delay: -6s;
-    }
-
-    .orb-indigo {
-      width: 380px;
-      height: 380px;
-      background: radial-gradient(circle, #8b5cf6 0%, rgba(139, 92, 246, 0) 70%);
-      top: 35%;
-      right: 30%;
-      opacity: 0.28;
-      animation-duration: 18s;
-      animation-delay: -11s;
-    }
-
-    @keyframes floatGlow {
-      0% { transform: translate(0, 0) scale(1); }
-      50% { transform: translate(60px, 45px) scale(1.1); }
-      100% { transform: translate(-45px, 75px) scale(0.95); }
-    }
-
-    /* Subtle background grid pattern */
-    .grid-overlay {
-      position: fixed;
-      inset: 0;
-      background-image: radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px);
-      background-size: 32px 32px;
-      opacity: 0.35;
-      pointer-events: none;
-      z-index: 1;
-    }
-
-    /* Main Application Card */
-    .app-card {
-      position: relative;
-      z-index: 10;
-      background: rgba(18, 20, 29, 0.78);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      backdrop-filter: blur(28px);
-      -webkit-backdrop-filter: blur(28px);
-      width: 100%;
-      max-width: 490px;
-      padding: 44px 38px;
-      border-radius: 32px;
-      box-shadow: 
-        0 30px 70px -15px rgba(0, 0, 0, 0.8),
-        0 0 50px rgba(99, 102, 241, 0.12),
-        inset 0 1px 1px rgba(255, 255, 255, 0.12);
-      text-align: center;
-      transition: all 0.3s ease;
-    }
-
-    /* Header Bar */
-    .top-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 28px;
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .brand-icon {
-      width: 36px;
-      height: 36px;
-      border-radius: 12px;
-      background: linear-gradient(135deg, #6366f1 0%, #4338ca 100%);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: 0 4px 14px rgba(99, 102, 241, 0.4);
-    }
-
-    .brand-icon svg {
-      width: 20px;
-      height: 20px;
-      fill: #ffffff;
-    }
-
-    .brand-name {
-      font-size: 21px;
-      font-weight: 700;
-      letter-spacing: -0.6px;
-      color: #ffffff;
-    }
-
-    .streak-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 13px;
-      font-weight: 600;
-      color: #fcd34d;
-      background: rgba(251, 191, 36, 0.1);
-      padding: 6px 14px;
-      border-radius: 999px;
-      border: 1px solid rgba(251, 191, 36, 0.24);
-      transition: transform 0.2s ease;
-    }
-
-    .streak-badge:hover {
-      transform: scale(1.04);
-    }
-
-    /* Mode Navigation Tabs */
-    .mode-tabs {
-      display: flex;
-      background: rgba(255, 255, 255, 0.04);
-      padding: 5px;
-      border-radius: 18px;
-      margin-bottom: 26px;
-      border: 1px solid rgba(255, 255, 255, 0.07);
-    }
-
-    .mode-btn {
-      flex: 1;
-      padding: 11px 8px;
-      border: none;
-      background: transparent;
-      color: #94a3b8;
-      font-size: 13.5px;
-      font-weight: 600;
-      border-radius: 14px;
-      cursor: pointer;
-      transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
-    }
-
-    .mode-btn:hover {
-      color: #f1f5f9;
-    }
-
-    .mode-btn.active {
-      background: #6366f1;
-      color: #ffffff;
-      box-shadow: 0 4px 16px rgba(99, 102, 241, 0.45);
-    }
-
-    /* Active Task Input */
-    .task-wrapper {
-      margin-bottom: 28px;
-      position: relative;
-    }
-
-    .task-input {
-      width: 100%;
-      background: rgba(11, 13, 20, 0.65);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      border-radius: 16px;
-      padding: 13px 18px;
-      color: #f8fafc;
-      font-size: 14.5px;
-      font-weight: 500;
-      outline: none;
-      transition: all 0.25s ease;
-      text-align: center;
-    }
-
-    .task-input:focus {
-      border-color: #818cf8;
-      background: rgba(15, 18, 28, 0.85);
-      box-shadow: 0 0 0 4px rgba(129, 140, 248, 0.18);
-    }
-
-    .task-input::placeholder {
-      color: #64748b;
-      font-size: 14px;
-      font-weight: 400;
-    }
-
-    /* Circular Progress Display */
-    .timer-container {
-      position: relative;
-      width: 270px;
-      height: 270px;
-      margin: 0 auto 30px auto;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .timer-svg {
-      transform: rotate(-90deg);
-      width: 100%;
-      height: 100%;
-    }
-
-    .timer-circle-bg {
-      fill: none;
-      stroke: rgba(255, 255, 255, 0.05);
-      stroke-width: 9;
-    }
-
-    .timer-circle-progress {
-      fill: none;
-      stroke: #6366f1;
-      stroke-width: 9;
-      stroke-linecap: round;
-      stroke-dasharray: 753.98;
-      stroke-dashoffset: 0;
-      transition: stroke-dashoffset 0.8s linear, stroke 0.3s ease;
-      filter: drop-shadow(0 0 10px rgba(99, 102, 241, 0.45));
-    }
-
-    .timer-inner-content {
-      position: absolute;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      pointer-events: none;
-    }
-
-    /* CRITICAL: Clean, hollow geometric digits without any inner dot */
-    .time-digits {
-      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      font-size: 60px;
-      font-weight: 800;
-      letter-spacing: -2px;
-      font-variant-numeric: tabular-nums;
-      font-feature-settings: "zero" 0;
-      color: #ffffff;
-      text-shadow: 0 0 24px rgba(99, 102, 241, 0.4);
-      line-height: 1;
-    }
-
-    .timer-label {
-      font-size: 13px;
-      color: #94a3b8;
-      margin-top: 10px;
-      font-weight: 500;
-      letter-spacing: 0.2px;
-      max-width: 200px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    /* Control Buttons */
-    .controls {
-      display: flex;
-      gap: 14px;
-      margin-bottom: 22px;
-    }
-
-    .btn {
-      flex: 1;
-      padding: 15px 0;
-      border-radius: 16px;
-      font-size: 15px;
-      font-weight: 700;
-      border: none;
-      cursor: pointer;
-      transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-    }
-
-    .btn-main {
-      background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
-      color: #ffffff;
-      box-shadow: 0 8px 24px -4px rgba(99, 102, 241, 0.5);
-    }
-
-    .btn-main:hover {
-      background: linear-gradient(135deg, #4f46e5 0%, #4338ca 100%);
-      transform: translateY(-2px);
-      box-shadow: 0 12px 28px -4px rgba(99, 102, 241, 0.65);
-    }
-
-    .btn-alt {
-      background: rgba(255, 255, 255, 0.05);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      color: #cbd5e1;
-    }
-
-    .btn-alt:hover {
-      background: rgba(255, 255, 255, 0.1);
-      color: #ffffff;
-      transform: translateY(-2px);
-    }
-
-    .btn:active {
-      transform: translateY(0);
-    }
-
-    /* Quick Adjustment Bar */
-    .quick-bar {
-      display: flex;
-      justify-content: center;
-      gap: 10px;
-      margin-bottom: 20px;
-    }
-
-    .quick-chip {
-      padding: 7px 15px;
-      font-size: 12px;
-      font-weight: 600;
-      background: rgba(255, 255, 255, 0.04);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      color: #94a3b8;
-      border-radius: 10px;
-      cursor: pointer;
-      transition: all 0.2s ease;
-    }
-
-    .quick-chip:hover {
-      background: rgba(255, 255, 255, 0.09);
-      color: #f1f5f9;
-      border-color: rgba(255, 255, 255, 0.15);
-      transform: translateY(-1px);
-    }
-
-    .footer-hint {
-      font-size: 12px;
-      color: #64748b;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-    }
-
-    .kbd {
-      background: rgba(255, 255, 255, 0.08);
-      padding: 2px 7px;
-      border-radius: 6px;
-      font-family: inherit;
-      font-size: 11px;
-      font-weight: 700;
-      color: #94a3b8;
-      border: 1px solid rgba(255, 255, 255, 0.1);
-    }
+    @media (max-width:360px) { .shell { padding-left:14px; padding-right:14px; } .timer-panel { padding:17px; } .side-panel { padding:22px; } .controls { gap:6px; } .btn { font-size:13px; } }
+    @media (prefers-reduced-motion:reduce) { *,*::before,*::after { transition:none!important; scroll-behavior:auto!important; } }
   </style>
 </head>
 <body>
-
-  <!-- Floating animated gradient orbs -->
-  <div class="ambient-bg">
-    <div class="ambient-orb orb-purple"></div>
-    <div class="ambient-orb orb-blue"></div>
-    <div class="ambient-orb orb-indigo"></div>
-  </div>
-  <div class="grid-overlay"></div>
-
-  <!-- Main Focus Container -->
-  <main class="app-card">
-    <header class="top-bar">
-      <div class="brand">
-        <div class="brand-icon">
-          <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z"/></svg>
-        </div>
-        <span class="brand-name">StudyTimer</span>
-      </div>
-      <div id="streakDisplay" class="streak-badge">
-        <span>⚡</span> <span id="streakCount">0 Sessions</span>
-      </div>
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6M12 2v3"/></svg></span>StudyTimer<span class="brand-caption">THE FOCUS RITUAL</span></div>
+      <div class="sessions" aria-label="Completed focus sessions"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg><strong id="sessionCount">0</strong><span id="sessionLabel">sessions completed</span></div>
     </header>
-
-    <!-- Mode Selector -->
-    <nav class="mode-tabs" aria-label="Timer Modes">
-      <button class="mode-btn active" data-mode="focus" data-time="1500">Focus (25m)</button>
-      <button class="mode-btn" data-mode="short" data-time="300">Short Break (5m)</button>
-      <button class="mode-btn" data-mode="long" data-time="900">Long Break (15m)</button>
-    </nav>
-
-    <!-- Active Single Task Anchor -->
-    <div class="task-wrapper">
-      <input type="text" id="taskInput" class="task-input" placeholder="🎯 What are you focusing on right now?" maxlength="50" autocomplete="off">
-    </div>
-
-    <!-- Radial Progress Ring -->
-    <div class="timer-container">
-      <svg class="timer-svg" viewBox="0 0 260 260">
-        <circle class="timer-circle-bg" cx="130" cy="130" r="120"></circle>
-        <circle id="progressCircle" class="timer-circle-progress" cx="130" cy="130" r="120"></circle>
-      </svg>
-      <div class="timer-inner-content">
-        <div id="timeDisplay" class="time-digits">25:00</div>
-        <div id="statusLabel" class="timer-label">Ready to Focus</div>
+    <main>
+      <section class="intro" aria-labelledby="pageTitle">
+        <div><p class="eyebrow">A LITTLE INTENTION GOES A LONG WAY</p><h1 id="pageTitle">Find your <em>flow.</em></h1></div>
+        <p class="intro-copy">A quiet space for a busy mind.<br> Choose your pace. Make time for what matters.</p>
+      </section>
+      <div class="workspace">
+        <section class="timer-panel" aria-label="Focus timer">
+          <div class="panel-head"><span id="phaseLabel" class="phase"><span class="dot" aria-hidden="true"></span><span id="phaseText">FOCUS TIME</span></span><span id="statusLabel" class="status">Ready when you are</span></div>
+          <div class="clock-area">
+            <div class="dial">
+              <svg viewBox="0 0 360 360" aria-hidden="true"><circle class="dial-track" cx="180" cy="180" r="156"/><circle id="progressFill" class="dial-progress" cx="180" cy="180" r="156"/></svg>
+              <div class="dial-content"><p id="taskName" class="task-name">One thing at a time.</p><div id="timeDisplay" class="digits" role="timer" aria-label="Time remaining" aria-live="off">00:00</div><span id="dialUnit" class="dial-unit">TIME TO FOCUS</span></div>
+            </div>
+            <p id="clockCaption" class="clock-caption">Set your intention. Then begin.</p>
+          </div>
+          <div class="progress-section">
+            <div class="progress-meta"><span id="progressLabel">A fresh start</span><span id="durationLabel">Your time, your pace</span></div>
+            <div id="progressBar" class="sr-only" role="progressbar" aria-label="Session progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div>
+          </div>
+          <div class="controls">
+            <button id="toggleBtn" class="btn btn-primary"><svg id="toggleIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 10 7-10 7Z"/></svg><span id="toggleText">Start focus</span></button>
+            <button id="breakBtn" class="btn" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h12v7a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5ZM16 9h2a3 3 0 0 1 0 6h-2M7 2v2M11 2v2"/></svg><span id="breakText">Take a break</span></button>
+            <button id="resetBtn" class="btn btn-icon" title="Reset timer" aria-label="Reset timer" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10a9 9 0 1 1 2 8M3 4v6h6"/></svg></button>
+          </div>
+        </section>
+        <aside class="side-panel" aria-label="Session settings">
+          <div class="section-kicker"><span>MAKE IT YOURS</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="3" fill="#121212"/><circle cx="15" cy="17" r="3" fill="#121212"/></svg></div>
+          <h2 class="section-title">A moment to begin.</h2>
+          <div class="field">
+            <label for="durationInput"><span class="field-number" aria-hidden="true">01</span>How long will you focus?</label>
+            <input id="durationInput" type="text" placeholder="e.g. 52 minutes" autocomplete="off" spellcheck="false" enterkeyhint="go" maxlength="80" aria-describedby="durationHelp durationError">
+            <p id="durationHelp" class="help">Try 52m, 30 minutes, or 1h 10m.<br>A number on its own means minutes.</p>
+            <p id="durationError" class="error" role="alert" hidden></p>
+          </div>
+          <div class="field">
+            <label for="taskInput"><span class="field-number" aria-hidden="true">02</span>What are you working on? <span class="optional">optional</span></label>
+            <input id="taskInput" type="text" placeholder="Give this time a purpose" maxlength="100" autocomplete="off" enterkeyhint="done">
+          </div>
+          <div class="aside-note"><span class="note-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></span>
+            <h3>Take a breath. Keep your place.</h3>
+            <p>Take a break on your terms. Your focus time stays safe and resumes when your break ends.</p>
+            <button id="soundTest" class="sound-button"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m11 4-6 5H2v6h3l6 5ZM16 8a6 6 0 0 1 0 8M19 4a11 11 0 0 1 0 16"/></svg>Preview the chime</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-5-5 5 5-5 5"/></svg></button>
+          </div>
+        </aside>
       </div>
-    </div>
-
-    <!-- Controls -->
-    <div class="controls">
-      <button id="toggleBtn" class="btn btn-main">Start Session</button>
-      <button id="resetBtn" class="btn btn-alt">Reset</button>
-    </div>
-
-    <!-- Quick Add Adjusters -->
-    <div class="quick-bar">
-      <button class="quick-chip" id="addFive">+5 Mins</button>
-      <button class="quick-chip" id="addTen">+10 Mins</button>
-      <button class="quick-chip" id="soundTest">🔔 Sound Check</button>
-    </div>
-
-    <footer class="footer-hint">
-      Shortcut: Press <span class="kbd">Space</span> to start/pause • <span class="kbd">R</span> to reset
-    </footer>
-  </main>
-
+      <p class="bottom-note"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>No perfect routine. Just a little progress, one session at a time.</p>
+    </main>
+    <footer class="footer"><p>Less noise. More presence.</p><div class="shortcuts" aria-label="Keyboard shortcuts"><kbd>Space</kbd> start / pause <span aria-hidden="true">·</span> <kbd>R</kbd> reset</div></footer>
+  </div>
+  <dialog id="breakDialog" aria-labelledby="breakTitle" aria-describedby="breakDescription">
+    <form id="breakForm" novalidate>
+      <p class="eyebrow">ROOM TO BREATHE</p>
+      <h2 id="breakTitle">Take a little breather.</h2>
+      <p id="breakDescription" class="dialog-copy">Your focus time is saved. When your break ends, you will pick up right where you left off.</p>
+      <label for="breakInput">Break duration</label>
+      <input id="breakInput" type="text" placeholder="e.g. 3 minutes" maxlength="80" autocomplete="off" spellcheck="false" enterkeyhint="go" aria-describedby="breakHelp breakError">
+      <p id="breakHelp" class="help">Make it yours: 3m, 7 minutes, 90 seconds…</p>
+      <p id="breakError" class="error" role="alert" hidden></p>
+      <div class="dialog-actions"><button id="cancelBreak" class="btn" type="button">Go back</button><button class="btn btn-primary" type="submit">Start break</button></div>
+    </form>
+  </dialog>
+  <div id="toast" class="toast" role="status" hidden></div>
+  <div id="announcement" class="sr-only" role="status" aria-live="polite"></div>
   <script>
-    // Clean audio synthesis chime (Web Audio API)
-    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    function playChime() {
+    'use strict';
+
+    // A number alone means minutes. Explicit units can be combined in any order.
+    function parseDuration(input) {
+      const text = input.trim().replace(/[ıİ]/g, 'i').toLowerCase().replace(/,/g, '.');
+      if (!text || (text.match(/\d/g) || []).length > 7) return null;
+      let seconds = 0;
+      if (/^\d+(?:\.\d+)?$/.test(text)) {
+        seconds = Number(text) * 60;
+      } else if (/^\d+:\d{1,2}(?::\d{1,2})?$/.test(text)) {
+        const parts = text.split(':').map(Number);
+        if (parts.slice(1).some(part => part >= 60)) return null;
+        seconds = parts.length === 3 ? parts[0] * 3600 + parts[1] * 60 + parts[2] : parts[0] * 60 + parts[1];
+      } else {
+        const pattern = /(\d+(?:\.\d+)?)\s*(dakika|minutes?|mins?|dk|d|m|saat|hours?|hrs?|saniye|seconds?|secs?|sn|sa|h|s)\.?/g;
+        let end = 0;
+        let match;
+        let found = false;
+        while ((match = pattern.exec(text))) {
+          if (text.slice(end, match.index).trim()) return null;
+          const unit = match[2];
+          const factor = /^(saat|hours?|hrs?|sa|h)$/.test(unit) ? 3600 : /^(saniye|seconds?|secs?|sn|s)$/.test(unit) ? 1 : 60;
+          seconds += Number(match[1]) * factor;
+          end = pattern.lastIndex;
+          found = true;
+        }
+        if (!found || text.slice(end).trim()) return null;
+      }
+      const ms = Math.round(seconds * 1000);
+      // An actual positive duration, bounded only to safe JavaScript timestamps.
+      return Number.isSafeInteger(ms) && ms >= 1000 && ms <= Number.MAX_SAFE_INTEGER - Date.now() ? ms : null;
+    }
+
+    function formatTime(ms) {
+      const seconds = Math.ceil(Math.max(0, ms) / 1000);
+      const pad = n => String(n).padStart(2, '0');
+      return seconds >= 3600 ? `${pad(Math.floor(seconds / 3600))}:${pad(Math.floor(seconds / 60) % 60)}:${pad(seconds % 60)}` : `${pad(Math.floor(seconds / 60))}:${pad(seconds % 60)}`;
+    }
+
+    // Deadlines keep time accurate when the browser throttles a background tab.
+    // The focus remainder is frozen for the entire break, including its pauses.
+    class StudyTimer {
+      constructor() {
+        this.phase = 'focus';
+        this.status = 'idle';
+        this.focusTotal = 0;
+        this.focusRemaining = 0;
+        this.breakTotal = 0;
+        this.breakRemaining = 0;
+        this.deadline = null;
+        this.sessions = 0;
+      }
+      configure(ms) {
+        if (!['idle', 'completed'].includes(this.status)) return;
+        this.phase = 'focus';
+        this.status = 'idle';
+        this.focusTotal = this.focusRemaining = ms;
+        this.breakTotal = this.breakRemaining = 0;
+        this.deadline = null;
+      }
+      remaining() { return this.phase === 'break' ? this.breakRemaining : this.focusRemaining; }
+      total() { return this.phase === 'break' ? this.breakTotal : this.focusTotal; }
+      start(now = Date.now()) {
+        if (this.status === 'running' || !this.focusTotal) return;
+        if (this.status === 'completed') this.configure(this.focusTotal);
+        this.deadline = now + this.remaining();
+        this.status = 'running';
+      }
+      pause(now = Date.now()) {
+        this.tick(now);
+        if (this.status !== 'running') return;
+        this.status = 'paused';
+        this.deadline = null;
+      }
+      startBreak(ms, now = Date.now()) {
+        this.tick(now);
+        if (this.phase !== 'focus' || !['running', 'paused'].includes(this.status)) return;
+        this.phase = 'break';
+        this.breakTotal = this.breakRemaining = ms;
+        this.status = 'running';
+        this.deadline = now + ms;
+      }
+      endBreak(now = Date.now()) {
+        if (this.phase !== 'break') return;
+        this.phase = 'focus';
+        this.breakTotal = this.breakRemaining = 0;
+        this.status = 'running';
+        this.deadline = now + this.focusRemaining;
+      }
+      reset() {
+        this.phase = 'focus';
+        this.status = 'idle';
+        this.focusRemaining = this.focusTotal;
+        this.breakTotal = this.breakRemaining = 0;
+        this.deadline = null;
+      }
+      tick(now = Date.now()) {
+        const events = [];
+        if (this.status !== 'running') return events;
+        let remaining = Math.max(0, this.deadline - now);
+        if (this.phase === 'break') {
+          this.breakRemaining = remaining;
+          if (remaining > 0) return events;
+          // Carry overdue time into focus if the tab was asleep at break end.
+          const breakEnd = this.deadline;
+          this.endBreak(breakEnd);
+          events.push('break-ended');
+          remaining = Math.max(0, this.deadline - now);
+        }
+        this.focusRemaining = remaining;
+        if (remaining === 0) {
+          this.status = 'completed';
+          this.deadline = null;
+          this.sessions += 1;
+          events.push('focus-completed');
+        }
+        return events;
+      }
+    }
+
+    const $ = id => document.getElementById(id);
+    const timer = new StudyTimer();
+    const storageKey = 'studytimer.monochrome.v1';
+    let storageAvailable = true;
+    let dialogWasRunning = false;
+    let toastTimeout;
+    let audioContext;
+    let audioUnlock;
+    let lastRenderKey = '';
+
+    function showToast(message) {
+      $('toast').textContent = message;
+      $('toast').hidden = false;
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => { $('toast').hidden = true; }, 5000);
+    }
+    function announce(message) { $('announcement').textContent = message; }
+    function save() {
       try {
-        if (audioCtx.state === 'suspended') audioCtx.resume();
-        const now = audioCtx.currentTime;
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(587.33, now); // D5 note
-        osc.frequency.exponentialRampToValueAtTime(880.00, now + 0.35); // A5 note
-        gain.gain.setValueAtTime(0.35, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 1.4);
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        osc.start(now);
-        osc.stop(now + 1.4);
-      } catch (e) {
-        console.warn('Audio chime error:', e);
+        localStorage.setItem(storageKey, JSON.stringify({ timer, duration: $('durationInput').value, task: $('taskInput').value }));
+      } catch (_) {
+        if (storageAvailable) showToast('Your browser cannot save progress. The timer will keep working while this page is open.');
+        storageAvailable = false;
       }
     }
-
-    // State Variables
-    let currentMode = 'focus';
-    let totalTime = 25 * 60;
-    let timeLeft = totalTime;
-    let timerId = null;
-    let sessionsCompleted = 0;
-
-    const RADIUS = 120;
-    const CIRCUMFERENCE = 2 * Math.PI * RADIUS; // ~753.98
-
-    // Elements
-    const timeDisplay = document.getElementById('timeDisplay');
-    const statusLabel = document.getElementById('statusLabel');
-    const toggleBtn = document.getElementById('toggleBtn');
-    const resetBtn = document.getElementById('resetBtn');
-    const progressCircle = document.getElementById('progressCircle');
-    const modeBtns = document.querySelectorAll('.mode-btn');
-    const streakCount = document.getElementById('streakCount');
-    const taskInput = document.getElementById('taskInput');
-    const addFiveBtn = document.getElementById('addFive');
-    const addTenBtn = document.getElementById('addTen');
-    const soundTestBtn = document.getElementById('soundTest');
-
-    progressCircle.style.strokeDasharray = CIRCUMFERENCE;
-
-    function setCircleProgress(fraction) {
-      const offset = CIRCUMFERENCE * (1 - fraction);
-      progressCircle.style.strokeDashoffset = offset;
+    function restore() {
+      try {
+        const raw = localStorage.getItem(storageKey);
+        if (!raw) return;
+        const data = JSON.parse(raw);
+        const state = data.timer;
+        const finiteNonnegative = value => Number.isSafeInteger(value) && value >= 0;
+        if (!state || !['focus', 'break'].includes(state.phase) || !['idle', 'running', 'paused', 'completed'].includes(state.status)) return;
+        if (!['focusTotal', 'focusRemaining', 'breakTotal', 'breakRemaining', 'sessions'].every(key => finiteNonnegative(state[key]))) return;
+        if (state.focusRemaining > state.focusTotal || state.breakRemaining > state.breakTotal) return;
+        if (state.phase === 'break' && (!state.breakTotal || !['running', 'paused'].includes(state.status))) return;
+        if (state.status === 'running' && (!state.focusTotal || !finiteNonnegative(state.deadline))) return;
+        for (const key of Object.keys(timer)) timer[key] = state[key];
+        $('durationInput').value = typeof data.duration === 'string' ? data.duration.slice(0, 80) : '';
+        $('taskInput').value = typeof data.task === 'string' ? data.task.slice(0, 100) : '';
+        const events = timer.tick();
+        if (events.length) save();
+      } catch (_) { /* Private browsing and damaged storage must not stop the timer. */ }
     }
 
-    function updateDisplay() {
-      const minutes = Math.floor(timeLeft / 60);
-      const seconds = timeLeft % 60;
-      const formatted = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
-      timeDisplay.textContent = formatted;
-      document.title = `(${formatted}) StudyTimer`;
-
-      const progress = totalTime > 0 ? (timeLeft / totalTime) : 0;
-      setCircleProgress(progress);
-    }
-
-    function startTimer() {
-      if (timerId !== null) return;
-      if (audioCtx.state === 'suspended') audioCtx.resume();
-
-      const activeTask = taskInput.value.trim();
-      statusLabel.textContent = activeTask ? `Focusing: ${activeTask}` : (currentMode === 'focus' ? 'Deep Focus Session' : 'Recharging...');
-      toggleBtn.textContent = 'Pause';
-      toggleBtn.classList.remove('btn-main');
-      toggleBtn.classList.add('btn-alt');
-
-      timerId = setInterval(() => {
-        if (timeLeft > 0) {
-          timeLeft--;
-          updateDisplay();
-        } else {
-          clearInterval(timerId);
-          timerId = null;
-          handleSessionCompletion();
+    // Lazy audio setup and a silent buffer unlock sound on mobile user gestures.
+    async function prepareAudio() {
+      try {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) return false;
+        if (!audioContext || audioContext.state === 'closed') audioContext = new AudioContextClass();
+        if (audioContext.state !== 'running') {
+          if (!audioUnlock) audioUnlock = audioContext.resume().then(() => true, () => false).finally(() => { audioUnlock = null; });
+          if (!await audioUnlock) return false;
         }
-      }, 1000);
+        const silent = audioContext.createBufferSource();
+        silent.buffer = audioContext.createBuffer(1, 1, audioContext.sampleRate);
+        silent.connect(audioContext.destination);
+        silent.start();
+        return audioContext.state === 'running';
+      } catch (_) { return false; }
     }
-
-    function pauseTimer() {
-      clearInterval(timerId);
-      timerId = null;
-      statusLabel.textContent = 'Session Paused';
-      toggleBtn.textContent = 'Resume';
-      toggleBtn.classList.remove('btn-alt');
-      toggleBtn.classList.add('btn-main');
-    }
-
-    function resetTimer() {
-      clearInterval(timerId);
-      timerId = null;
-      timeLeft = totalTime;
-      updateDisplay();
-      statusLabel.textContent = currentMode === 'focus' ? 'Ready to Focus' : 'Ready for Break';
-      toggleBtn.textContent = 'Start Session';
-      toggleBtn.classList.remove('btn-alt');
-      toggleBtn.classList.add('btn-main');
-    }
-
-    function handleSessionCompletion() {
-      playChime();
-      if (currentMode === 'focus') {
-        sessionsCompleted++;
-        streakCount.textContent = `${sessionsCompleted} ${sessionsCompleted === 1 ? 'Session' : 'Sessions'}`;
-        statusLabel.textContent = '🎉 Great job! Time for a break.';
-      } else {
-        statusLabel.textContent = 'Break finished! Back to focus.';
+    async function playChime() {
+      if (!await prepareAudio()) {
+        showToast('Sound could not start. Check your device volume and select “Preview the chime”.');
+        return;
       }
-      toggleBtn.textContent = 'Start Next';
-      toggleBtn.classList.remove('btn-alt');
-      toggleBtn.classList.add('btn-main');
-      setCircleProgress(0);
+      try {
+        // A soft, two-phrase bell: C–E–G–C with a gentle harmonic overtone.
+        const now = audioContext.currentTime + .03;
+        [0, 1.65].forEach(phrase => {
+          [523.25, 659.25, 783.99, 1046.5].forEach((frequency, i) => {
+            [1, 2].forEach(harmonic => {
+              const oscillator = audioContext.createOscillator();
+              const gain = audioContext.createGain();
+              const start = now + phrase + i * .23;
+              oscillator.type = 'sine';
+              oscillator.frequency.value = frequency * harmonic;
+              gain.gain.setValueAtTime(0, start);
+              gain.gain.linearRampToValueAtTime(harmonic === 1 ? .16 : .025, start + .015);
+              gain.gain.exponentialRampToValueAtTime(.0001, start + 1.15);
+              oscillator.connect(gain);
+              gain.connect(audioContext.destination);
+              oscillator.start(start);
+              oscillator.stop(start + 1.2);
+              oscillator.onended = () => { oscillator.disconnect(); gain.disconnect(); };
+            });
+          });
+        });
+      } catch (_) { showToast('The chime could not play. Check your volume and try again.'); }
     }
 
-    // Event Listeners
-    toggleBtn.addEventListener('click', () => {
-      if (timerId === null) {
-        startTimer();
-      } else {
-        pauseTimer();
+    function setError(inputId, errorId, message = '') {
+      $(inputId).setAttribute('aria-invalid', String(Boolean(message)));
+      $(errorId).textContent = message;
+      $(errorId).hidden = !message;
+    }
+    function durationError(inputId, errorId) {
+      const tooManyDigits = ($(inputId).value.match(/\d/g) || []).length > 7;
+      setError(inputId, errorId, tooManyDigits ? 'Use at most 7 digits in a duration.' : 'Enter a duration of at least 1 second, such as 30 minutes, 52m, or 1 hour.');
+      $(inputId).focus();
+    }
+    function fitTimeDisplay() {
+      const display = $('timeDisplay');
+      display.style.fontSize = '';
+      const available = display.clientWidth;
+      const needed = display.scrollWidth;
+      if (available > 0 && needed > available) {
+        const size = parseFloat(getComputedStyle(display).fontSize);
+        display.style.fontSize = `${size * available / needed * .97}px`;
       }
-    });
-
-    resetBtn.addEventListener('click', resetTimer);
-
-    modeBtns.forEach(btn => {
-      btn.addEventListener('click', () => {
-        modeBtns.forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        currentMode = btn.dataset.mode;
-        totalTime = parseInt(btn.dataset.time, 10);
-        
-        // Mode color theme switches
-        if (currentMode === 'focus') {
-          progressCircle.style.stroke = '#6366f1';
-          progressCircle.style.filter = 'drop-shadow(0 0 10px rgba(99, 102, 241, 0.45))';
-        } else if (currentMode === 'short') {
-          progressCircle.style.stroke = '#10b981';
-          progressCircle.style.filter = 'drop-shadow(0 0 10px rgba(16, 185, 129, 0.45))';
-        } else {
-          progressCircle.style.stroke = '#3b82f6';
-          progressCircle.style.filter = 'drop-shadow(0 0 10px rgba(59, 130, 246, 0.45))';
+    }
+    function render() {
+      // Update visible text once per displayed second, not on every polling tick.
+      const renderKey = JSON.stringify([timer.phase, timer.status, Math.ceil(timer.remaining() / 1000), timer.total(), timer.sessions, Math.ceil(timer.focusRemaining / 1000), $('taskInput').value]);
+      if (renderKey === lastRenderKey) return;
+      lastRenderKey = renderKey;
+      const isBreak = timer.phase === 'break';
+      const running = timer.status === 'running';
+      const active = ['running', 'paused'].includes(timer.status);
+      const completed = timer.status === 'completed';
+      const formatted = formatTime(timer.remaining());
+      const percent = timer.total() ? Math.min(100, Math.max(0, (1 - timer.remaining() / timer.total()) * 100)) : 0;
+      $('timeDisplay').textContent = formatted;
+      $('timeDisplay').classList.toggle('long', formatted.length > 5);
+      fitTimeDisplay();
+      $('sessionCount').textContent = timer.sessions;
+      $('sessionLabel').textContent = timer.sessions === 1 ? 'session completed' : 'sessions completed';
+      $('phaseText').textContent = isBreak ? 'BREAK TIME' : 'FOCUS TIME';
+      $('phaseLabel').classList.toggle('is-break', isBreak);
+      $('statusLabel').textContent = running ? 'In progress' : timer.status === 'paused' ? 'Paused' : completed ? 'Complete' : 'Ready when you are';
+      $('taskName').textContent = isBreak ? 'Step away. Breathe a little.' : $('taskInput').value.trim() || 'One thing at a time.';
+      $('clockCaption').textContent = isBreak ? `${formatTime(timer.focusRemaining)} of focus saved for later.` : completed ? 'Time well spent. One more session complete.' : timer.status === 'paused' ? 'Your place is saved. Continue when you are ready.' : running ? 'Nothing else to do. Just be here.' : timer.focusTotal ? 'A little intention goes a long way.' : 'Set your intention. Then begin.';
+      $('progressLabel').textContent = active || completed ? `${Math.floor(percent)}% complete` : 'A fresh start';
+      $('durationLabel').textContent = timer.total() ? `${formatTime(timer.total())} ${isBreak ? 'break' : 'focus'}` : 'Your time, your pace';
+      $('progressFill').style.strokeDashoffset = String(2 * Math.PI * 156 * percent / 100);
+      $('dialUnit').textContent = isBreak ? 'ROOM TO BREATHE' : completed ? 'TIME WELL SPENT' : 'TIME TO FOCUS';
+      $('progressBar').setAttribute('aria-valuenow', String(Math.floor(percent)));
+      $('toggleText').textContent = running ? 'Pause' : timer.status === 'paused' ? 'Resume' : completed ? 'Start again' : 'Start focus';
+      $('toggleIcon').innerHTML = running ? '<path d="M8 5v14M16 5v14"/>' : '<path d="m9 5 10 7-10 7Z"/>';
+      $('breakText').textContent = isBreak ? 'End break' : 'Take a break';
+      $('breakBtn').disabled = !active;
+      $('resetBtn').disabled = !timer.focusTotal;
+      $('durationInput').disabled = active;
+      document.title = active ? `${formatted} · ${isBreak ? 'Break' : 'Focus'} — StudyTimer` : completed ? 'Session complete — StudyTimer' : 'StudyTimer — Find your flow.';
+    }
+    function handleTick() {
+      const events = timer.tick();
+      if (events.length) {
+        save();
+        void playChime();
+        const message = events.includes('focus-completed') ? 'Well done. Your focus session is complete and has been counted.' : 'Break over. Your focus timer is continuing where you left off.';
+        announce(message);
+        showToast(message);
+      }
+      render();
+    }
+    function toggleTimer() {
+      if ($('breakDialog').open) return;
+      handleTick();
+      if (timer.status === 'running') {
+        timer.pause();
+        announce('Timer paused.');
+      } else {
+        if (['idle', 'completed'].includes(timer.status)) {
+          const ms = parseDuration($('durationInput').value);
+          if (ms === null) return durationError('durationInput', 'durationError');
+          timer.configure(ms);
         }
-
-        resetTimer();
-      });
-    });
-
-    addFiveBtn.addEventListener('click', () => {
-      timeLeft += 5 * 60;
-      totalTime += 5 * 60;
-      updateDisplay();
-    });
-
-    addTenBtn.addEventListener('click', () => {
-      timeLeft += 10 * 60;
-      totalTime += 10 * 60;
-      updateDisplay();
-    });
-
-    soundTestBtn.addEventListener('click', playChime);
-
-    // Keyboard Shortcuts
-    window.addEventListener('keydown', (e) => {
-      if (e.target.tagName === 'INPUT') return;
-      if (e.code === 'Space') {
-        e.preventDefault();
-        toggleBtn.click();
-      } else if (e.code === 'KeyR') {
-        resetTimer();
+        void prepareAudio();
+        timer.start();
+        announce(timer.phase === 'break' ? 'Your break is continuing.' : 'Your focus session has started.');
       }
+      save();
+      render();
+    }
+    $('toggleBtn').addEventListener('click', toggleTimer);
+    $('resetBtn').addEventListener('click', () => {
+      handleTick();
+      timer.reset();
+      save();
+      render();
+      announce('Your focus timer has been reset to its original duration.');
     });
-
-    // Initialize display on load
-    updateDisplay();
+    $('durationInput').addEventListener('input', () => {
+      setError('durationInput', 'durationError');
+      timer.configure(parseDuration($('durationInput').value) || 0);
+      save();
+      render();
+    });
+    $('durationInput').addEventListener('keydown', event => {
+      if (event.key === 'Enter') { event.preventDefault(); toggleTimer(); }
+    });
+    $('taskInput').addEventListener('input', () => { save(); render(); });
+    $('soundTest').addEventListener('click', () => {
+      void playChime();
+    });
+    $('breakBtn').addEventListener('click', () => {
+      handleTick();
+      if (timer.phase === 'break') {
+        timer.endBreak();
+        void prepareAudio();
+        save();
+        render();
+        announce('Break ended. Your focus timer is continuing.');
+        return;
+      }
+      if (!['running', 'paused'].includes(timer.status)) return;
+      dialogWasRunning = timer.status === 'running';
+      timer.pause();
+      save();
+      render();
+      $('breakInput').value = '';
+      setError('breakInput', 'breakError');
+      $('breakDescription').textContent = `You have ${formatTime(timer.focusRemaining)} of focus left. It will stay saved and resume automatically after your break.`;
+      $('breakDialog').showModal();
+      $('breakInput').focus();
+    });
+    function cancelBreak() {
+      $('breakDialog').close();
+      if (dialogWasRunning) timer.start();
+      dialogWasRunning = false;
+      save();
+      render();
+    }
+    $('cancelBreak').addEventListener('click', cancelBreak);
+    $('breakDialog').addEventListener('cancel', event => { event.preventDefault(); cancelBreak(); });
+    $('breakInput').addEventListener('input', () => setError('breakInput', 'breakError'));
+    $('breakForm').addEventListener('submit', event => {
+      event.preventDefault();
+      const ms = parseDuration($('breakInput').value);
+      if (ms === null) return durationError('breakInput', 'breakError');
+      void prepareAudio();
+      timer.startBreak(ms);
+      dialogWasRunning = false;
+      $('breakDialog').close();
+      save();
+      render();
+      announce('Your break has started. Your remaining focus time is saved.');
+    });
+    document.addEventListener('keydown', event => {
+      if (event.repeat || event.ctrlKey || event.metaKey || event.altKey || $('breakDialog').open) return;
+      if (event.target.closest('input, textarea, button, select, a, [contenteditable]')) return;
+      if (!matchMedia('(hover: hover) and (pointer: fine) and (min-width: 769px)').matches) return;
+      if (event.code === 'Space') { event.preventDefault(); toggleTimer(); }
+      if (event.code === 'KeyR') { event.preventDefault(); $('resetBtn').click(); }
+    });
+    document.addEventListener('visibilitychange', () => { handleTick(); save(); });
+    window.addEventListener('pageshow', handleTick);
+    window.addEventListener('resize', fitTimeDisplay);
+    window.addEventListener('pagehide', () => { timer.tick(); save(); });
+    restore();
+    render();
+    setInterval(handleTick, 200);
   </script>
 </body>
 </html>
