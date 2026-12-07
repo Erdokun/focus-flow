@@ -242,6 +242,70 @@
     @media (prefers-reduced-motion:reduce) {
       *,*::before,*::after { transition-duration:0s!important; transition-delay:0s!important }
     }
+  
+    /* Route planner and route verification use the existing palette and card system. */
+    .home-header { display:flex; align-items:center; justify-content:space-between; gap:8px }
+    .home-header .app-name { min-width:0 }
+    .home-header .mark { flex:none }
+    .home-pass { width:auto; min-width:98px; min-height:44px; padding:8px 10px; white-space:nowrap; font-size:12px }
+    .greeting { margin:17px 0 15px; font-size:clamp(25px,7.8vw,33px) }
+    .planner { display:grid; gap:10px; padding:15px; }
+    .planner h2,.saved-commutes h2 { color:var(--forest); font-size:18px; letter-spacing:-.03em; font-weight:800 }
+    .field { position:relative; display:grid; gap:4px; font-size:12px; color:var(--forest); font-weight:750 }
+    .field select {
+      width:100%; min-height:44px; font:inherit; font-size:16px; font-weight:550; color:var(--ink);
+      background:var(--base); border:1px solid var(--line); border-radius:12px;
+      padding:8px 33px 8px 11px; appearance:none; cursor:pointer;
+    }
+    .field select:focus-visible { outline:3px solid #3b82f6; outline-offset:2px }
+    .field .chevron { position:absolute; width:15px; height:15px; bottom:14px; right:12px; pointer-events:none; color:var(--green) }
+    .planner .button { margin-top:1px; min-height:46px }
+    .planner-note { color:var(--muted); font-size:11px; line-height:1.35 }
+    .saved-commutes { display:grid; gap:7px; margin-top:17px }
+    .saved-commutes h2 { margin-bottom:2px }
+    .saved-commute {
+      width:100%; text-align:left; color:var(--forest); display:grid;
+      grid-template-columns:34px minmax(0,1fr) 15px; align-items:center; gap:9px;
+      padding:9px 10px; min-height:63px; border-radius:15px;
+      transition:background var(--speed) ease,border-color var(--speed) ease;
+    }
+    .saved-commute:hover { background:#edf7f1; border-color:#a6c5b6 }
+    .saved-commute .event-icon { width:34px; height:34px; border-radius:10px }
+    .saved-commute .icon { width:17px; height:17px }
+    .saved-commute strong { display:block; font-size:13px }
+    .saved-commute small { display:block; margin-top:3px; color:var(--muted); font-size:11px; line-height:1.35 }
+    .screen--home .content { padding-bottom:30px }
+    #overview .back { display:flex; width:max-content }
+    .route-status { margin-top:10px }
+    .route-status.is-delayed { color:var(--brown); background:var(--amber) }
+    .route-plan-note { font-size:13px; line-height:1.45; color:var(--muted); margin:-8px 0 16px }
+    .timeline[data-direct="true"]::before { display:none }
+    .telemetry {
+      position:absolute; z-index:2; inset:58px 0 0; padding:22px; background:#0f292258;
+      display:grid; place-items:center;
+    }
+    .telemetry-message {
+      display:grid; justify-items:center; gap:12px; max-width:295px;
+      padding:23px 20px; text-align:center; color:var(--forest); font-size:15px; font-weight:750; line-height:1.4;
+      box-shadow:0 12px 30px #0f292226;
+    }
+    .spinner {
+      display:block; width:26px; height:26px; border:3px solid var(--mint); border-top-color:var(--green);
+      border-radius:50%; animation:telemetry-spin 750ms linear infinite;
+    }
+    @keyframes telemetry-spin { to { transform:rotate(360deg) } }
+    .disruption-toggle { margin:0 0 8px }
+    .disruption-toggle strong { line-height:1.3 }
+    .journey-card { padding:18px 16px; }
+    .journey-card h2 { font-size:21px; line-height:1.25; color:var(--forest); margin:9px 0 7px; }
+    .journey-detail { font-size:14px; line-height:1.5; color:var(--muted); }
+    .journey-checkpoint { display:flex; align-items:center; gap:11px; margin-top:14px; padding:14px; background:var(--mint); border-radius:17px; }
+    .journey-checkpoint p { color:var(--forest); font-size:14px; line-height:1.45; }
+    .journey-checkpoint strong { display:block; font-size:15px; }
+    .journey-footnote { margin:13px 2px 0; color:var(--muted); font-size:12px; line-height:1.45; }
+    .expiry-message { margin-top:14px; padding:13px 14px; border-radius:15px; background:var(--amber); color:var(--brown); font-size:14px; line-height:1.45; }
+    .telemetry-message small { font-size:11px; color:var(--muted); font-weight:650; }
+    @media (prefers-reduced-motion:reduce) { .spinner { animation:none } }
   </style>
 </head>
 <body>
@@ -250,6 +314,8 @@
     <symbol id="i-tram" viewBox="0 0 24 24"><rect x="5" y="6" width="14" height="12" rx="3"/><path d="M12 6V3m-3 0h6M5 11h14M9 21l2-3m4 3-2-3M9 14h.01M15 14h.01"/></symbol>
     <symbol id="i-walk" viewBox="0 0 24 24"><circle cx="14" cy="4" r="2"/><path d="m7 21 4-6m3 6-2-5 1-5m-6 2 2-4 4-2 3 4 3 1"/></symbol>
     <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+    <symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
     <symbol id="i-back" viewBox="0 0 24 24"><path d="M20 12H4m6-6-6 6 6 6"/></symbol>
     <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
     <symbol id="i-alert" viewBox="0 0 24 24"><path d="M10.2 4.9a2 2 0 0 1 3.6 0l7 13a2 2 0 0 1-1.8 3H5a2 2 0 0 1-1.8-3zM12 9v4m0 4h.01"/></symbol>
@@ -261,7 +327,7 @@
   </svg>
 
   <main class="stage">
-    <div class="phone" id="phone" data-screen="overview" data-persona="lukas" data-low="false" aria-label="CommuteFlow Potsdam prototype">
+    <div class="phone" id="phone" data-screen="home" data-persona="lukas" data-low="false" aria-label="CommuteFlow Potsdam prototype">
       <div class="statusbar" aria-label="Simulated device status">
         <time datetime="08:39">08:39</time>
         <span class="island" aria-hidden="true"></span>
@@ -273,34 +339,93 @@
         </div>
       </div>
 
-      <section class="screen is-active" id="overview" aria-labelledby="overview-title">
+
+      <section class="screen screen--home is-active" id="home" aria-labelledby="home-title">
         <div class="content">
-          <p class="app-name"><span class="mark"><svg class="icon" aria-hidden="true"><use href="#i-train"/></svg></span>CommuteFlow Potsdam</p>
-          <p class="pill pill--mint home-pill"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span><span class="status-label">ON TRACK</span> • Berlin → Innovation Hub</span></p>
+          <div class="home-header">
+            <p class="app-name"><span class="mark"><svg class="icon" aria-hidden="true"><use href="#i-train"/></svg></span>CommuteFlow Potsdam</p>
+            <button type="button" class="button button--secondary home-pass" data-action="pass"><svg class="icon" aria-hidden="true"><use href="#i-ticket"/></svg>Offline Pass</button>
+          </div>
+          <h1 class="title greeting" id="home-title" tabindex="-1">Good morning, Lukas</h1>
+          <form id="route-form" class="card planner" aria-labelledby="planner-title">
+            <h2 id="planner-title">Plan your commute</h2>
+            <label class="field" for="route-from">From
+              <select id="route-from" name="from">
+                <option value="alexanderplatz">Berlin Alexanderplatz</option>
+                <option value="wannsee">Berlin Wannsee</option>
+                <option value="hbf">Potsdam Hbf</option>
+              </select>
+              <svg class="icon chevron" aria-hidden="true"><use href="#i-chevron-down"/></svg>
+            </label>
+            <label class="field" for="route-to">To
+              <select id="route-to" name="to">
+                <option value="hub">UE Innovation Hub Potsdam</option>
+                <option value="campus">Campus Griebnitzsee</option>
+              </select>
+              <svg class="icon chevron" aria-hidden="true"><use href="#i-chevron-down"/></svg>
+            </label>
+            <label class="field" for="route-arrival">Arrival Target
+              <select id="route-arrival" name="arrival">
+                <option value="lecture">08:30 (Morning Lecture)</option>
+                <option value="now">Depart Now</option>
+              </select>
+              <svg class="icon chevron" aria-hidden="true"><use href="#i-chevron-down"/></svg>
+            </label>
+            <button class="button button--primary" type="submit">Find Route</button>
+            <p class="planner-note">Demo routes and departure times</p>
+          </form>
+          <div class="saved-commutes" aria-labelledby="saved-commutes-title">
+            <h2 id="saved-commutes-title">Saved Commutes</h2>
+            <button class="card saved-commute" type="button" data-action="morning-route">
+              <span class="event-icon"><svg class="icon" aria-hidden="true"><use href="#i-train"/></svg></span>
+              <span><strong>Morning Lecture Route</strong><small>Berlin → Potsdam Hbf → Innovation Hub • RE1 + Tram 96</small></span>
+              <svg class="icon" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+            </button>
+            <button class="card saved-commute" type="button" data-action="station-shuttle">
+              <span class="event-icon blue"><svg class="icon" aria-hidden="true"><use href="#i-tram"/></svg></span>
+              <span><strong>Station Shuttle</strong><small>Potsdam Hbf → Innovation Hub • ViP Tram 96</small></span>
+              <svg class="icon" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <section class="screen" id="overview" aria-labelledby="overview-title" aria-hidden="true" inert>
+        <div class="content">
+          <button type="button" class="back" data-action="home"><svg class="icon" aria-hidden="true"><use href="#i-back"/></svg>Change Route</button>
+          <p class="pill pill--mint home-pill route-status" id="route-status"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span><span class="status-label" id="route-status-label">ON TRACK</span> • <span id="route-corridor">Berlin → Innovation Hub</span></span></p>
           <h1 class="title" id="overview-title" tabindex="-1">Active commute</h1>
+          <p class="route-plan-note" id="route-plan-note"></p>
           <div class="card route">
-            <h2>Your route to campus</h2>
-            <ol class="timeline">
+            <h2 id="route-heading">Your route to campus</h2>
+            <ol class="timeline" id="route-timeline">
               <li class="leg">
-                <span class="event-icon"><svg class="icon" aria-hidden="true"><use href="#i-train"/></svg></span>
-                <div><h3>RE1 Regional Express</h3><p>Arriving Potsdam Hbf</p><small>Platform 4</small></div>
-                <time datetime="08:42">08:42</time>
+                <span class="event-icon" id="first-icon"><svg class="icon" aria-hidden="true"><use id="first-symbol" href="#i-train"/></svg></span>
+                <div><h3 id="first-service"></h3><p id="first-detail"></p><small id="first-platform"></small></div>
+                <time id="first-time"></time>
               </li>
-              <li class="transfer">
+              <li class="transfer" id="route-transfer" hidden>
                 <span class="event-icon amber"><svg class="icon" aria-hidden="true"><use href="#i-walk"/></svg></span>
-                <span class="pill">3 min transfer buffer</span>
+                <span class="pill" id="route-buffer">3 min transfer buffer</span>
               </li>
-              <li class="leg">
+              <li class="leg" id="last-leg" hidden>
                 <span class="event-icon blue"><svg class="icon" aria-hidden="true"><use href="#i-tram"/></svg></span>
-                <div><h3>ViP Tram 96</h3><p>Departing for Innovation Hub</p><small>Platform 4</small></div>
-                <time datetime="08:45">08:45</time>
+                <div><h3>ViP Tram 96</h3><p id="last-detail">Departing for Innovation Hub</p><small id="last-platform">Platform 4</small></div>
+                <time id="last-time"></time>
               </li>
             </ol>
           </div>
         </div>
-        <div class="actions">
-          <button class="button button--alert" data-action="delay"><svg class="icon" aria-hidden="true"><use href="#i-alert"/></svg>Simulate Delay Alert</button>
-          <button class="button button--primary" data-action="pass"><svg class="icon" aria-hidden="true"><use href="#i-ticket"/></svg>Offline Pass</button>
+        <div class="actions actions--split">
+          <button class="button button--primary" id="use-route" type="button" data-action="use-route">Use This Route</button>
+          <button class="button button--secondary" type="button" data-action="pass"><svg class="icon" aria-hidden="true"><use href="#i-ticket"/></svg>Offline Pass</button>
+        </div>
+        <div class="telemetry" id="telemetry" hidden>
+          <div class="card telemetry-message" id="telemetry-message" tabindex="-1" role="status">
+            <span class="spinner" aria-hidden="true"></span>
+            <span id="telemetry-label">Checking live DB &amp; VBB telemetry...</span>
+            <small>Demo data</small>
+          </div>
         </div>
       </section>
 
@@ -320,29 +445,52 @@
           </div>
         </div>
         <div class="actions">
-          <button class="button button--primary" data-action="follow">Follow Backup Route</button>
+          <button class="button button--primary" type="button" data-action="approve-route">Approve &amp; Follow Route</button>
+          <button class="button button--secondary" type="button" data-action="keep-route">Keep Original Route</button>
           <button class="button button--link" data-action="pass">Open Offline Pass</button>
+        </div>
+      </section>
+
+      <section class="screen" id="journey" aria-labelledby="journey-title" aria-hidden="true" inert>
+        <div class="content">
+          <button type="button" class="back" data-action="overview"><svg class="icon" aria-hidden="true"><use href="#i-back"/></svg>Back to Overview</button>
+          <h1 class="title with-back" id="journey-title" tabindex="-1">Journey in progress</h1>
+          <div class="card journey-card">
+            <p class="pill pill--mint" id="journey-status">ORIGINAL ROUTE</p>
+            <h2 id="journey-service">RE1 Regional Express</h2>
+            <p class="journey-detail" id="journey-detail">Travel to Potsdam Hbf.</p>
+          </div>
+          <div class="journey-checkpoint">
+            <span class="event-icon"><svg class="icon" aria-hidden="true"><use href="#i-walk"/></svg></span>
+            <p><strong>Potsdam Hbf</strong><span id="journey-next">Open the transfer countdown when you arrive.</span></p>
+          </div>
+          <p class="journey-footnote">For this demo, use the button below to advance to station arrival.</p>
+        </div>
+        <div class="actions actions--split">
+          <button class="button button--primary" type="button" data-action="arrive">Simulate Arrival</button>
+          <button class="button button--secondary" type="button" data-action="pass">Offline Pass</button>
         </div>
       </section>
 
       <section class="screen" id="compass" aria-labelledby="compass-title" aria-hidden="true" inert>
         <div class="content">
-          <p class="app-name"><span class="mark"><svg class="icon" aria-hidden="true"><use href="#i-tram"/></svg></span>Potsdam Hbf</p>
+          <p class="app-name"><span class="mark"><svg class="icon" aria-hidden="true"><use href="#i-tram"/></svg></span><span id="compass-station">Potsdam Hbf</span></p>
           <h1 class="title compass-title" id="compass-title" tabindex="-1">Transfer compass</h1>
           <div class="countdown">
             <p class="eyebrow station">Time to departure</p>
             <time class="clock" id="countdown" role="timer" datetime="PT2M40S">02:40</time>
             <p class="clock-caption" id="clock-caption">to Tram 96</p>
             <p id="clock-announcement" class="visually-hidden" role="status"></p>
-            <p class="direction"><svg class="icon" aria-hidden="true"><use href="#i-direction"/></svg>Exit via Main Hall → Platform 2</p>
+            <p class="direction"><svg class="icon" aria-hidden="true"><use href="#i-direction"/></svg><span id="compass-direction">Exit via Main Hall → Platform 2</span></p>
           </div>
           <div class="translation">
-            <h2 class="eyebrow tag"><svg class="icon" aria-hidden="true"><use href="#i-audio"/></svg>Live platform audio • EN Translation</h2>
-            <p>“Track change due to signal fault. Tram 96 departs from Platform 2 instead of Platform 4.”</p>
+            <h2 class="eyebrow tag"><svg class="icon" aria-hidden="true"><use href="#i-audio"/></svg><span id="translation-tag">Live platform audio • EN Translation</span></h2>
+            <p id="compass-translation">“Track change due to signal fault. Tram 96 departs from Platform 2 instead of Platform 4.”</p>
           </div>
+          <p class="expiry-message" id="expiry-message" hidden>Departure time reached. If you missed the service, choose a new route.</p>
         </div>
         <div class="actions actions--split">
-          <button class="button button--secondary" data-action="overview">Back to Overview</button>
+          <button class="button button--secondary" id="compass-back" data-action="overview">Back to Overview</button>
           <button class="button button--primary" data-action="pass">Offline Pass</button>
         </div>
       </section>
@@ -367,7 +515,7 @@
         <div class="saved-wrapper">
           <div class="saved">
             <span class="event-icon"><svg class="icon" aria-hidden="true"><use href="#i-tram"/></svg></span>
-            <div><h2>Saved Next Step</h2><p>ViP Tram 96 → Innovation Hub (Platform 2)</p></div>
+            <div><h2>Saved Next Step</h2><p id="saved-next-step">ViP Tram 96 → Innovation Hub (Platform 2)</p></div>
           </div>
         </div>
       </section>
@@ -382,6 +530,7 @@
         <label class="choice"><input type="radio" name="persona" value="lukas" checked><strong>Lukas Weber</strong><small>Cross-City</small></label>
         <label class="choice"><input type="radio" name="persona" value="sofia"><strong>Sofia Martinez</strong><small>Exchange Student</small></label>
       </fieldset>
+      <label class="choice disruption-toggle"><input type="checkbox" id="simulate-disruption" checked><strong>Simulate Route Disruption (+12m RE1 Delay)</strong></label>
       <button class="control-button" id="simulate-offline" type="button" data-action="low-battery" aria-pressed="false">Simulate Offline / 5% Battery</button>
       <button class="control-button reset-button" type="button" data-action="reset">Reset Prototype</button>
     </aside>
@@ -397,15 +546,181 @@
       const announcement = document.getElementById('clock-announcement');
       const theme = document.querySelector('meta[name="theme-color"]');
       const duration = 160;
-      let current = 'overview';
-      let returnScreen = 'overview';
+      let current = 'home';
+      let returnScreen = 'home';
       let deadline = null;
       let timer = null;
       let remaining = duration;
       let lowBattery = false;
 
+      const byId = id => document.getElementById(id);
+      const routeForm = byId('route-form');
+      const disruptionToggle = byId('simulate-disruption');
+      const telemetry = byId('telemetry');
+      const useRouteButton = byId('use-route');
+      const overviewScreen = screens.get('overview');
+      const overviewControls = [overviewScreen.querySelector('.content'), overviewScreen.querySelector('.actions')];
+      const stationNames = {alexanderplatz:'Berlin Alexanderplatz', wannsee:'Berlin Wannsee', hbf:'Potsdam Hbf'};
+      const destinationNames = {hub:'UE Innovation Hub Potsdam', campus:'Campus Griebnitzsee'};
+      const hubTransfer = {
+        station:'Potsdam Hbf',
+        vehicle:'Tram 96',
+        direction:'Exit via Main Hall → Platform 2',
+        translation:'“Track change due to signal fault. Tram 96 departs from Platform 2 instead of Platform 4.”',
+        savedStep:'ViP Tram 96 → Innovation Hub (Platform 2)'
+      };
+      const campusTransfer = {
+        vehicle:'S7',
+        direction:'Follow the S-Bahn signs → S7',
+        translation:'“Take the S7 to Griebnitzsee for the campus.”',
+        savedStep:'S7 → Campus Griebnitzsee'
+      };
+      let selectedRoute = null;
+      let activeRoute = null;
+      let activeGuidance = hubTransfer;
+      let telemetryTimer = null;
+
+      function makeRoute(from, to, arrival) {
+        const lecture = arrival === 'lecture';
+        const hub = to === 'hub';
+        const usesRE1 = hub && from !== 'hbf';
+        const corridor = stationNames[from] + ' → ' + (hub ? 'Innovation Hub' : 'Campus Griebnitzsee');
+        if (usesRE1) {
+          return {
+            corridor, from, to, arrival, usesRE1,
+            first:{service:'RE1 Regional Express', detail:'Arriving Potsdam Hbf', platform:'Platform 4', time:lecture ? '08:17' : '08:42', icon:'train'},
+            tram:{time:lecture ? '08:20' : '08:45', platform:'Platform 4'},
+            guidance:hubTransfer
+          };
+        }
+        if (hub) {
+          return {
+            corridor, from, to, arrival, usesRE1,
+            first:{service:'ViP Tram 96', detail:'Departing Potsdam Hbf for Innovation Hub', platform:'Platform 4', time:lecture ? '08:20' : '08:45', icon:'tram'},
+            guidance:hubTransfer
+          };
+        }
+        const times = {
+          alexanderplatz: lecture ? '07:54' : '08:43',
+          wannsee: lecture ? '08:17' : '08:43',
+          hbf: lecture ? '08:17' : '08:44'
+        };
+        return {
+          corridor, from, to, arrival, usesRE1,
+          first:{service:'S7', detail:'Departing ' + stationNames[from] + ' for Griebnitzsee', platform:'S-Bahn platforms', time:times[from], icon:'train'},
+          guidance:{...campusTransfer, station:stationNames[from]}
+        };
+      }
+
+      function backupFor(route) {
+        const lecture = route.arrival === 'lecture';
+        return {
+          ...route,
+          usesRE1:false,
+          first:{service:'S7 to Potsdam Hbf', detail:'Switch at Berlin Wannsee', platform:'S-Bahn platforms', time:lecture ? '08:08' : '08:43', icon:'train'},
+          tram:{time:lecture ? '08:20' : '08:57', platform:'Platform 2'}
+        };
+      }
+
+      function delayedOriginal(route) {
+        const [hours, minutes] = route.first.time.split(':').map(Number);
+        const offset = (hours * 60 + minutes + 12) % 1440;
+        const time = String(Math.floor(offset / 60)).padStart(2, '0') + ':' + String(offset % 60).padStart(2, '0');
+        return {...route, first:{...route.first, time}, tram:{...route.tram, time:null}};
+      }
+
+      function setTime(id, time) {
+        const element = byId(id);
+        element.dateTime = time;
+        element.textContent = time;
+      }
+
+      function renderRoute(route, status = 'ON TRACK') {
+        const leg = route.first;
+        byId('route-status-label').textContent = status;
+        byId('route-status').classList.toggle('is-delayed', status === 'DELAY EXPECTED');
+        byId('route-corridor').textContent = route.corridor;
+        byId('route-plan-note').textContent = route.arrival === 'lecture' ? 'Arrival target: 08:30 (Morning Lecture)' : 'Depart Now';
+        byId('route-heading').textContent = 'Route to ' + destinationNames[route.to];
+        byId('first-icon').classList.toggle('blue', leg.icon === 'tram');
+        byId('first-symbol').setAttribute('href', '#i-' + leg.icon);
+        byId('first-service').textContent = leg.service;
+        byId('first-detail').textContent = leg.detail;
+        byId('first-platform').textContent = leg.platform;
+        setTime('first-time', leg.time);
+        byId('route-timeline').dataset.direct = String(!route.tram);
+        byId('route-transfer').hidden = !route.tram;
+        byId('last-leg').hidden = !route.tram;
+        if (route.tram) {
+          const tramTime = byId('last-time');
+          byId('route-buffer').textContent = route.tram.time === null
+            ? 'Recheck the tram on arrival'
+            : (route.usesRE1 ? '3 min transfer buffer' : 'Tram transfer at Potsdam Hbf');
+          byId('last-detail').textContent = route.tram.time === null
+            ? 'Check the next departure to Innovation Hub'
+            : 'Departing for Innovation Hub';
+          byId('last-platform').hidden = route.tram.time === null;
+          byId('last-platform').textContent = route.tram.platform;
+          tramTime.hidden = route.tram.time === null;
+          if (route.tram.time !== null) setTime('last-time', route.tram.time);
+        }
+      }
+
+      function renderGuidance(guidance) {
+        activeGuidance = guidance;
+        byId('compass-station').textContent = guidance.station;
+        byId('compass-direction').textContent = guidance.direction;
+        byId('compass-translation').textContent = guidance.translation;
+        byId('translation-tag').textContent = guidance.vehicle === 'S7'
+          ? 'Route guidance • EN'
+          : 'Live platform audio • EN Translation';
+        byId('saved-next-step').textContent = guidance.savedStep;
+      }
+
+      function chooseRoute(from, to, arrival) {
+        selectedRoute = makeRoute(from, to, arrival);
+        activeRoute = null;
+        byId('route-from').value = from;
+        byId('route-to').value = to;
+        byId('route-arrival').value = arrival;
+        renderRoute(selectedRoute);
+        renderGuidance(selectedRoute.guidance);
+        resetTimer();
+        goTo('overview');
+      }
+
+      function clearTelemetry() {
+        if (telemetryTimer !== null) window.clearTimeout(telemetryTimer);
+        telemetryTimer = null;
+        telemetry.hidden = true;
+        useRouteButton.disabled = false;
+        overviewControls.forEach(control => { control.inert = false; });
+      }
+
+      function checkRoute() {
+        if (current !== 'overview' || telemetryTimer !== null || !selectedRoute) return;
+        byId('telemetry-label').textContent = lowBattery
+          ? 'Using your saved route...'
+          : 'Checking live DB & VBB telemetry...';
+        telemetry.hidden = false;
+        overviewControls.forEach(control => { control.inert = true; });
+        useRouteButton.disabled = true;
+        byId('telemetry-message').focus({preventScroll:true});
+        telemetryTimer = window.setTimeout(() => {
+          clearTelemetry();
+          if (lowBattery) {
+            followRoute(selectedRoute, 'CACHED ROUTE');
+          } else if (disruptionToggle.checked && selectedRoute.usesRE1) {
+            goTo('disruption');
+          } else {
+            followRoute(selectedRoute);
+          }
+        }, 1000);
+      }
+
       function goTo(id) {
         if (id === current) return;
+        clearTelemetry();
         const currentScreen = screens.get(current);
         const nextScreen = screens.get(id);
         const openingPass = id === 'pass';
@@ -428,7 +743,7 @@
         const remainder = String(seconds % 60).padStart(2, '0');
         countdown.textContent = minutes + ':' + remainder;
         countdown.dateTime = 'PT' + seconds + 'S';
-        caption.textContent = seconds === 0 ? 'Departure time reached' : 'to Tram 96';
+        caption.textContent = seconds === 0 ? 'Departure time reached' : 'to ' + activeGuidance.vehicle;
       }
 
       function stopTimer() {
@@ -441,6 +756,9 @@
         deadline = null;
         remaining = duration;
         announcement.textContent = '';
+        byId('expiry-message').hidden = true;
+        byId('compass-back').textContent = 'Back to Overview';
+        byId('compass-back').dataset.action = 'overview';
         renderClock(remaining);
       }
 
@@ -452,21 +770,58 @@
         renderClock(seconds);
         if (seconds === 0) {
           stopTimer();
-          announcement.textContent = 'Tram 96 departure time reached.';
+          announcement.textContent = activeGuidance.vehicle + ' departure time reached.';
+          byId('expiry-message').hidden = false;
+          byId('compass-back').textContent = 'Replan Route';
+          byId('compass-back').dataset.action = 'home';
         }
       }
 
-      function followRoute() {
+      function startCompass() {
+        renderGuidance(activeRoute.guidance);
         resetTimer();
         deadline = performance.now() + duration * 1000;
         timer = window.setInterval(tick, 125);
         goTo('compass');
       }
 
+      function followRoute(route, status = 'ORIGINAL ROUTE') {
+        activeRoute = route;
+        renderRoute(route, status);
+        renderGuidance(route.guidance);
+        if (!route.tram) {
+          startCompass();
+          return;
+        }
+        resetTimer();
+        const delayed = status === 'DELAY EXPECTED';
+        const cached = status === 'CACHED ROUTE';
+        byId('journey-status').textContent = status;
+        byId('journey-status').classList.toggle('route-status', delayed);
+        byId('journey-status').classList.toggle('is-delayed', delayed);
+        byId('journey-service').textContent = route.first.service;
+        byId('journey-detail').textContent = status === 'BACKUP ROUTE'
+          ? 'Board the S7 at Wannsee and ride to Potsdam Hbf.'
+          : 'Travel to Potsdam Hbf. ' + (cached ? 'Last saved arrival ' : delayed ? 'Updated arrival ' : 'Planned arrival ') + route.first.time + '.';
+        byId('journey-next').textContent = delayed || cached
+          ? 'Check the next Tram 96 when you arrive.'
+          : 'Open the transfer countdown when you arrive.';
+        if (delayed || cached) byId('saved-next-step').textContent = 'Check the next Tram 96 at Potsdam Hbf';
+        goTo('journey');
+      }
+
       function openPass() {
         if (current === 'pass') return;
         returnScreen = current;
         goTo('pass');
+      }
+
+      function returnToHome() {
+        activeRoute = null;
+        renderGuidance(hubTransfer);
+        resetTimer();
+        returnScreen = 'home';
+        goTo('home');
       }
 
       function returnToOverview() {
@@ -485,9 +840,15 @@
         document.getElementById('simulate-offline').setAttribute('aria-pressed', String(enabled));
       }
 
+
       const actions = {
-        delay: () => goTo('disruption'),
-        follow: followRoute,
+        home: returnToHome,
+        'morning-route': () => chooseRoute('alexanderplatz', 'hub', 'lecture'),
+        'station-shuttle': () => chooseRoute('hbf', 'hub', 'now'),
+        'use-route': checkRoute,
+        'approve-route': () => followRoute(backupFor(selectedRoute), 'BACKUP ROUTE'),
+        'keep-route': () => followRoute(delayedOriginal(selectedRoute), 'DELAY EXPECTED'),
+        arrive: () => { if (current === 'journey' && activeRoute) startCompass(); },
         pass: openPass,
         'close-pass': () => goTo(returnScreen),
         overview: returnToOverview,
@@ -497,9 +858,17 @@
         },
         reset: () => {
           setLowBattery(false);
-          returnToOverview();
+          disruptionToggle.checked = true;
+          routeForm.reset();
+          selectedRoute = null;
+          returnToHome();
         }
       };
+
+      routeForm.addEventListener('submit', event => {
+        event.preventDefault();
+        chooseRoute(byId('route-from').value, byId('route-to').value, byId('route-arrival').value);
+      });
 
       document.addEventListener('click', event => {
         const button = event.target.closest('button[data-action]');
@@ -510,11 +879,18 @@
         if (!event.target.matches('input[name="persona"]')) return;
         const isSofia = event.target.value === 'sofia';
         phone.dataset.persona = isSofia ? 'sofia' : 'lukas';
+        byId('home-title').textContent = 'Good morning, ' + (isSofia ? 'Sofia' : 'Lukas');
         document.getElementById('passenger').textContent = (isSofia ? 'Sofia Martinez' : 'Lukas Weber') + ' • UE Potsdam';
       });
 
       document.addEventListener('keydown', event => {
-        if (event.key === 'Escape' && current === 'pass') goTo(returnScreen);
+        if (event.key !== 'Escape') return;
+        if (telemetryTimer !== null) {
+          clearTelemetry();
+          useRouteButton.focus({preventScroll:true});
+        } else if (current === 'pass') {
+          goTo(returnScreen);
+        }
       });
       document.addEventListener('visibilitychange', () => {
         if (!document.hidden) tick();
